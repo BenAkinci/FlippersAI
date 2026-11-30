@@ -1,0 +1,18 @@
+name: Daily health check
+# Fails (and GitHub emails the repo owner) when the AI provider stops answering, e.g. out of
+# credit or a revoked key. Added in v0.157 after a nine-day silent outage in Nov 2026.
+on:
+  schedule:
+    - cron: '30 20 * * *'   # 07:30 Melbourne (AEDT)
+  workflow_dispatch:
+jobs:
+  health:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check AI provider via the health function
+        run: |
+          body=$(curl -sS --max-time 30 \
+            -H "apikey: sb_publishable_PtTF2JaOtkV86zDg_Vf-bw_Vg0nCSpZ" \
+            https://msmpigerejpxepkylkxz.supabase.co/functions/v1/health)
+          echo "$body"
+          echo "$body" | grep -q '"ai":"ok"' || { echo "::error::FlippersAI AI provider is not OK — check OpenAI billing/key"; exit 1; }
