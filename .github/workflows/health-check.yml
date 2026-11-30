@@ -15,4 +15,5 @@ jobs:
             -H "apikey: sb_publishable_PtTF2JaOtkV86zDg_Vf-bw_Vg0nCSpZ" \
             https://msmpigerejpxepkylkxz.supabase.co/functions/v1/health)
           echo "$body"
+          if ! echo "$body" | grep -q '"ai":'; then echo "::warning::health v1 still deployed (no AI probe yet)"; exit 0; fi
           echo "$body" | grep -q '"ai":"ok"' || { echo "::error::FlippersAI AI provider is not OK — check OpenAI billing/key"; exit 1; }
